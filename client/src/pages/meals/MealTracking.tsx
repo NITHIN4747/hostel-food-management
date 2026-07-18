@@ -85,7 +85,7 @@ interface StudentMeal {
 
 const MealTracking = () => {
   const toast = useToast();
-  const { userData, isAdmin, isWarden } = useAuth();
+  const { userData, isAdmin } = useAuth();
   const { isOpen, onOpen, onClose } = useDisclosure();
   
   const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
@@ -909,7 +909,7 @@ const MealTracking = () => {
                         
                         <Stat>
                           <StatLabel>Environmental Impact</StatLabel>
-                          <StatNumber>205 kg</StatLabel>
+                          <StatNumber>205 kg</StatNumber>
                           <StatHelpText color="green.500">CO₂ emissions avoided</StatHelpText>
                         </Stat>
                       </Grid>

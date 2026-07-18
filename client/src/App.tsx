@@ -13,6 +13,23 @@ import LeaveRequestPage from "./pages/leave/LeaveRequestPage";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { Loader2 } from "lucide-react";
 
+// Chakra Pages & Layouts
+import { ChakraProvider } from "@chakra-ui/react";
+import ProfilePage from "./pages/profile/ProfilePage";
+import AttendanceTracking from "./pages/attendance/AttendanceTracking";
+import MealTracking from "./pages/meals/MealTracking";
+import Reports from "./pages/reports/Reports";
+import UserManagement from "./pages/admin/UserManagement";
+import { Layout } from "./components/layout/Layout";
+
+function ChakraPage({ component: Component }: { component: React.ComponentType }) {
+  return (
+    <ChakraProvider>
+      <Component />
+    </ChakraProvider>
+  );
+}
+
 interface PrivateRouteProps {
   component: React.ComponentType;
   path: string;
@@ -103,9 +120,33 @@ function Router() {
       <PrivateRoute path="/admin/dashboard" component={AdminDashboard} adminOnly />
       <PrivateRoute path="/kitchen/dashboard" component={KitchenDashboard} kitchenOnly />
       
+      {/* Student Routes */}
+      <PrivateRoute path="/attendance" component={StudentDashboard} studentOnly />
+      <PrivateRoute path="/meals" component={StudentDashboard} studentOnly />
+      <PrivateRoute path="/profile" component={ProfilePage} />
+
       {/* Common routes accessible to all authenticated users */}
       <PrivateRoute path="/leave-requests" component={LeaveRequestPage} />
       
+      {/* Kitchen Routes */}
+      <PrivateRoute path="/meal-management" component={() => <ChakraPage component={MealTracking} />} kitchenOnly />
+      <PrivateRoute path="/attendance-tracking" component={() => <ChakraPage component={AttendanceTracking} />} kitchenOnly />
+
+      {/* Admin Routes */}
+      <PrivateRoute path="/users" component={() => <ChakraPage component={UserManagement} />} adminOnly />
+      <PrivateRoute path="/finance" component={() => <ChakraPage component={Reports} />} adminOnly />
+      <PrivateRoute path="/settings" component={() => (
+        <Layout>
+          <div className="container mx-auto py-6">
+            <h2 className="text-2xl font-bold mb-4">Settings</h2>
+            <p className="text-gray-600">Hostel configurations are managed automatically. Contact system administrator for changes.</p>
+          </div>
+        </Layout>
+      )} adminOnly />
+
+      {/* Shared Reports Route (accessible to both Admin and Kitchen) */}
+      <PrivateRoute path="/reports" component={() => <ChakraPage component={Reports} />} />
+
       {/* Fallback to 404 */}
       <Route><NotFound /></Route>
     </Switch>
