@@ -1,0 +1,101 @@
+﻿client/src/components/dashboard/AIVerificationCard.tsx(13,10): error TS2305: Module '"react-icons/fi"' has no exported member 'FiRobot'.
+client/src/components/leave/LeaveRequestsList.tsx(71,18): error TS2322: Type '"success"' is not assignable to type '"default" | "destructive" | "secondary" | "outline" | null | undefined'.
+client/src/components/profile/StudentProfile.tsx(116,55): error TS7006: Parameter 'record' implicitly has an 'any' type.
+client/src/components/profile/StudentProfile.tsx(116,63): error TS7006: Parameter 'idx' implicitly has an 'any' type.
+client/src/hooks/useAuth.ts(16,19): error TS2339: Property 'error' does not exist on type 'UserCredential'.
+client/src/hooks/useAuth.ts(35,19): error TS2339: Property 'error' does not exist on type 'UserCredential'.
+client/src/hooks/useAuth.ts(54,19): error TS2339: Property 'error' does not exist on type 'UserCredential'.
+client/src/hooks/useAuth.ts(54,83): error TS2345: Argument of type 'string' is not assignable to parameter of type '"student" | "admin" | "kitchen" | undefined'.
+client/src/hooks/useAuth.ts(73,13): error TS2339: Property 'error' does not exist on type 'void'.
+client/src/hooks/useAuth.ts(92,13): error TS2339: Property 'error' does not exist on type 'void'.
+client/src/pages/admin/UserManagement.tsx(149,21): error TS2686: 'React' refers to a UMD global, but the current file is a module. Consider adding an import instead.
+client/src/pages/admin/UserManagement.tsx(1061,14): error TS2304: Cannot find name 'VStack'.
+client/src/pages/admin/UserManagement.tsx(1124,15): error TS2304: Cannot find name 'VStack'.
+client/src/pages/dashboard/Dashboard.tsx(15,3): error TS2724: '"react-icons/fi"' has no exported member named 'FiCalendarX'. Did you mean 'FiCalendar'?
+client/src/pages/leave/LeaveManagement.tsx(95,30): error TS2339: Property 'isWarden' does not exist on type '{ currentUser: User | null; userData: UserData | null; loading: boolean; login: (email: string, password: string) => Promise<boolean>; loginWithGoogle: () => Promise<...>; ... 5 more ...; isStudent: boolean; }'.
+client/src/pages/leave/LeaveManagement.tsx(159,34): error TS2339: Property 'photoURL' does not exist on type 'UserData'.
+client/src/pages/leave/LeaveManagement.tsx(359,27): error TS2339: Property 'photoURL' does not exist on type 'UserData'.
+client/src/pages/leave/LeaveManagement.tsx(759,26): error TS2304: Cannot find name 'Icon'.
+client/src/pages/profile/ProfilePage.tsx(7,13): error TS2322: Type '{ children: Element; title: string; }' is not assignable to type 'IntrinsicAttributes & LayoutProps'.
+  Property 'title' does not exist on type 'IntrinsicAttributes & LayoutProps'.
+server/storage.ts(164,24): error TS2345: Argument of type '{ id: number; username: string; password: string; displayName: string; role?: string | undefined; roomNumber?: string | null | undefined; hostelId?: string | null | undefined; academicYear?: string | ... 1 more ... | undefined; totalMealFees?: number | ... 1 more ... | undefined; }' is not assignable to parameter of type '{ id: number; username: string; password: string; displayName: string; role: string; roomNumber: string | null; hostelId: string | null; academicYear: string | null; totalMealFees: number | null; }'.
+  Types of property 'role' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+server/storage.ts(165,5): error TS2322: Type '{ id: number; username: string; password: string; displayName: string; role?: string | undefined; roomNumber?: string | null | undefined; hostelId?: string | null | undefined; academicYear?: string | ... 1 more ... | undefined; totalMealFees?: number | ... 1 more ... | undefined; }' is not assignable to type '{ id: number; username: string; password: string; displayName: string; role: string; roomNumber: string | null; hostelId: string | null; academicYear: string | null; totalMealFees: number | null; }'.
+  Types of property 'role' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+server/storage.ts(230,24): error TS2345: Argument of type '{ id: number; items: { [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; }; ... 6 more ...; price?: number | und...' is not assignable to parameter of type '{ date: string; id: number; type: string; price: number; items: string[] | null; startTime: string; endTime: string; willingnessDeadline: string; nutritionalInfo: { calories: number; protein: number; carbs: number; fat: number; } | null; }'.
+  Types of property 'price' are incompatible.
+    Type 'number | undefined' is not assignable to type 'number'.
+      Type 'undefined' is not assignable to type 'number'.
+server/storage.ts(231,5): error TS2322: Type '{ id: number; items: { [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; }; ... 6 more ...; price?: number | und...' is not assignable to type '{ date: string; id: number; type: string; price: number; items: string[] | null; startTime: string; endTime: string; willingnessDeadline: string; nutritionalInfo: { calories: number; protein: number; carbs: number; fat: number; } | null; }'.
+  Types of property 'price' are incompatible.
+    Type 'number | undefined' is not assignable to type 'number'.
+      Type 'undefined' is not assignable to type 'number'.
+server/storage.ts(242,24): error TS2345: Argument of type '{ date: string; type: string; price: number; items: { [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; } | null...' is not assignable to parameter of type '{ date: string; id: number; type: string; price: number; items: string[] | null; startTime: string; endTime: string; willingnessDeadline: string; nutritionalInfo: { calories: number; protein: number; carbs: number; fat: number; } | null; }'.
+  Types of property 'items' are incompatible.
+    Type '{ [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; } | null' is not assignable to type 'string[] | null'.
+      Type '{ [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; }' is not assignable to type 'string[]'.
+        The types returned by 'pop()' are incompatible between these types.
+          Type 'unknown' is not assignable to type 'string | undefined'.
+server/storage.ts(243,5): error TS2322: Type '{ date: string; type: string; price: number; items: { [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; } | null...' is not assignable to type '{ date: string; id: number; type: string; price: number; items: string[] | null; startTime: string; endTime: string; willingnessDeadline: string; nutritionalInfo: { calories: number; protein: number; carbs: number; fat: number; } | null; }'.
+  Types of property 'items' are incompatible.
+    Type '{ [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; } | null' is not assignable to type 'string[] | null'.
+      Type '{ [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; }' is not assignable to type 'string[]'.
+        The types returned by 'pop()' are incompatible between these types.
+          Type 'unknown' is not assignable to type 'string | undefined'.
+server/storage.ts(285,34): error TS2345: Argument of type '{ id: number; breakfast: boolean; lunch: boolean; dinner: boolean; fullDayLeave: boolean; dietaryRestrictions: { [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string; }; ... 37 ...' is not assignable to parameter of type '{ date: string; id: number; userId: number; breakfast: boolean; lunch: boolean; dinner: boolean; fullDayLeave: boolean; dietaryRestrictions: string[] | null; submittedAt: Date; updatedAt: Date; }'.
+  The types returned by 'dietaryRestrictions.pop()' are incompatible between these types.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+server/storage.ts(286,5): error TS2322: Type '{ id: number; breakfast: boolean; lunch: boolean; dinner: boolean; fullDayLeave: boolean; dietaryRestrictions: { [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string; }; ... 37 ...' is not assignable to type '{ date: string; id: number; userId: number; breakfast: boolean; lunch: boolean; dinner: boolean; fullDayLeave: boolean; dietaryRestrictions: string[] | null; submittedAt: Date; updatedAt: Date; }'.
+  The types returned by 'dietaryRestrictions.pop()' are incompatible between these types.
+    Type 'unknown' is not assignable to type 'string | undefined'.
+server/storage.ts(297,34): error TS2345: Argument of type '{ date: string; userId: number; breakfast: boolean; lunch: boolean; dinner: boolean; fullDayLeave: boolean; dietaryRestrictions: { [x: number]: string; length: number; toString: () => string; toLocaleString: { ...; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; } | null; submittedAt: Date; updatedAt: D...' is not assignable to parameter of type '{ date: string; id: number; userId: number; breakfast: boolean; lunch: boolean; dinner: boolean; fullDayLeave: boolean; dietaryRestrictions: string[] | null; submittedAt: Date; updatedAt: Date; }'.
+  Types of property 'dietaryRestrictions' are incompatible.
+    Type '{ [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; } | null' is not assignable to type 'string[] | null'.
+      Type '{ [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; }' is not assignable to type 'string[]'.
+        The types returned by 'pop()' are incompatible between these types.
+          Type 'unknown' is not assignable to type 'string | undefined'.
+server/storage.ts(298,5): error TS2322: Type '{ date: string; userId: number; breakfast: boolean; lunch: boolean; dinner: boolean; fullDayLeave: boolean; dietaryRestrictions: { [x: number]: string; length: number; toString: () => string; toLocaleString: { ...; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; } | null; submittedAt: Date; updatedAt: D...' is not assignable to type '{ date: string; id: number; userId: number; breakfast: boolean; lunch: boolean; dinner: boolean; fullDayLeave: boolean; dietaryRestrictions: string[] | null; submittedAt: Date; updatedAt: Date; }'.
+  Types of property 'dietaryRestrictions' are incompatible.
+    Type '{ [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; } | null' is not assignable to type 'string[] | null'.
+      Type '{ [x: number]: string; length: number; toString: () => string; toLocaleString: { (): string; (locales: string | string[], options?: (NumberFormatOptions & DateTimeFormatOptions) | undefined): string; }; ... 37 more ...; readonly [Symbol.unscopables]: { ...; }; }' is not assignable to type 'string[]'.
+        The types returned by 'pop()' are incompatible between these types.
+          Type 'unknown' is not assignable to type 'string | undefined'.
+server/storage.ts(328,33): error TS2345: Argument of type '{ id: number; hostelAttendanceSync: boolean; wasWilling: boolean; physicallyVerified: boolean; verifiedBy: number | null | undefined; verificationTimestamp: Date | null | undefined; ... 4 more ...; attended?: boolean | undefined; }' is not assignable to parameter of type '{ date: string; id: number; userId: number; mealType: string; attended: boolean; timestamp: Date; hostelAttendanceSync: boolean | null; wasWilling: boolean; physicallyVerified: boolean | null; verifiedBy: number | null; verificationTimestamp: Date | null; }'.
+  Types of property 'attended' are incompatible.
+    Type 'boolean | undefined' is not assignable to type 'boolean'.
+      Type 'undefined' is not assignable to type 'boolean'.
+server/storage.ts(329,5): error TS2322: Type '{ id: number; hostelAttendanceSync: boolean; wasWilling: boolean; physicallyVerified: boolean; verifiedBy: number | null | undefined; verificationTimestamp: Date | null | undefined; ... 4 more ...; attended?: boolean | undefined; }' is not assignable to type '{ date: string; id: number; userId: number; mealType: string; attended: boolean; timestamp: Date; hostelAttendanceSync: boolean | null; wasWilling: boolean; physicallyVerified: boolean | null; verifiedBy: number | null; verificationTimestamp: Date | null; }'.
+  Types of property 'attended' are incompatible.
+    Type 'boolean | undefined' is not assignable to type 'boolean'.
+      Type 'undefined' is not assignable to type 'boolean'.
+server/storage.ts(443,32): error TS2345: Argument of type '{ id: number; message: string; userId: number; timestamp: Date; read?: boolean | undefined; }' is not assignable to parameter of type '{ id: number; message: string; userId: number; timestamp: Date; read: boolean; }'.
+  Types of property 'read' are incompatible.
+    Type 'boolean | undefined' is not assignable to type 'boolean'.
+      Type 'undefined' is not assignable to type 'boolean'.
+server/storage.ts(444,5): error TS2322: Type '{ id: number; message: string; userId: number; timestamp: Date; read?: boolean | undefined; }' is not assignable to type '{ id: number; message: string; userId: number; timestamp: Date; read: boolean; }'.
+  Types of property 'read' are incompatible.
+    Type 'boolean | undefined' is not assignable to type 'boolean'.
+      Type 'undefined' is not assignable to type 'boolean'.
+server/storage.ts(528,32): error TS2345: Argument of type '{ id: number; userId: number; timestamp: Date; mealId: number; rating: number; feedback?: string | null | undefined; }' is not assignable to parameter of type '{ id: number; userId: number; timestamp: Date; mealId: number; rating: number; feedback: string | null; }'.
+  Types of property 'feedback' are incompatible.
+    Type 'string | null | undefined' is not assignable to type 'string | null'.
+      Type 'undefined' is not assignable to type 'string | null'.
+server/storage.ts(529,5): error TS2322: Type '{ id: number; userId: number; timestamp: Date; mealId: number; rating: number; feedback?: string | null | undefined; }' is not assignable to type '{ id: number; userId: number; timestamp: Date; mealId: number; rating: number; feedback: string | null; }'.
+  Types of property 'feedback' are incompatible.
+    Type 'string | null | undefined' is not assignable to type 'string | null'.
+      Type 'undefined' is not assignable to type 'string | null'.
+server/storage.ts(560,39): error TS2345: Argument of type '{ id: number; academicYear: string; totalMealFees: number; userId: number; lastUpdated: Date; totalSavings?: number | undefined; mealsAttended?: number | undefined; mealsSkipped?: number | undefined; }' is not assignable to parameter of type '{ id: number; academicYear: string; totalMealFees: number; userId: number; totalSavings: number; mealsAttended: number; mealsSkipped: number; lastUpdated: Date; }'.
+  Types of property 'totalSavings' are incompatible.
+    Type 'number | undefined' is not assignable to type 'number'.
+      Type 'undefined' is not assignable to type 'number'.
+server/storage.ts(561,7): error TS2322: Type '{ id: number; academicYear: string; totalMealFees: number; userId: number; lastUpdated: Date; totalSavings?: number | undefined; mealsAttended?: number | undefined; mealsSkipped?: number | undefined; }' is not assignable to type '{ id: number; academicYear: string; totalMealFees: number; userId: number; totalSavings: number; mealsAttended: number; mealsSkipped: number; lastUpdated: Date; }'.
+  Types of property 'totalSavings' are incompatible.
+    Type 'number | undefined' is not assignable to type 'number'.
+      Type 'undefined' is not assignable to type 'number'.
+server/vite.ts(39,5): error TS2322: Type '{ middlewareMode: boolean; hmr: { server: Server<typeof IncomingMessage, typeof ServerResponse>; }; allowedHosts: boolean; }' is not assignable to type 'ServerOptions'.
+  Types of property 'allowedHosts' are incompatible.
+    Type 'boolean' is not assignable to type 'true | string[] | undefined'.

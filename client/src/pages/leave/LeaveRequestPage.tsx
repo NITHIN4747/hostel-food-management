@@ -8,12 +8,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 export default function LeaveRequestPage() {
   const { userData } = useAuth();
 
-  if (!userData) {
-    return <div>Loading...</div>;
+  if (!userData || !userData.id) {
+    return (
+      <Layout>
+        <div className="flex flex-col justify-center items-center min-h-[50vh]">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          <p className="mt-4 text-muted-foreground text-sm">Synchronizing your session...</p>
+        </div>
+      </Layout>
+    );
   }
 
   return (
-    <Layout title="Meal Leave Requests">
+    <Layout>
       <div className="container mx-auto py-6">
         <div className="mb-8">
           <h2 className="text-2xl font-bold mb-2">Meal Leave Management</h2>
@@ -30,13 +37,13 @@ export default function LeaveRequestPage() {
           
           <TabsContent value="submit" className="space-y-6">
             <div className="bg-white rounded-lg shadow p-6">
-              <LeaveRequestForm userId={parseInt(userData.uid)} />
+              <LeaveRequestForm userId={userData.id} />
             </div>
           </TabsContent>
           
           <TabsContent value="history">
             <div className="bg-white rounded-lg shadow p-6">
-              <LeaveRequestsList userId={parseInt(userData.uid)} isAdmin={userData.role === 'admin'} />
+              <LeaveRequestsList userId={userData.id} isAdmin={userData.role === 'admin'} />
             </div>
           </TabsContent>
         </Tabs>

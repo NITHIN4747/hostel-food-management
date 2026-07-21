@@ -2,25 +2,25 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuLabel, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { 
-  Home, 
-  Calendar, 
-  FileText, 
-  Clock, 
-  User, 
-  LogOut, 
-  Settings, 
-  Menu, 
-  X, 
-  Utensils, 
+import {
+  Home,
+  Calendar,
+  FileText,
+  Clock,
+  User,
+  LogOut,
+  Settings,
+  Menu,
+  X,
+  Utensils,
   CreditCard,
   FileBarChart
 } from 'lucide-react';
@@ -28,9 +28,10 @@ import { useAuth } from '@/contexts/AuthContext';
 
 interface LayoutProps {
   children: React.ReactNode;
+  title?: string;
 }
 
-export function Layout({ children }: LayoutProps) {
+export function Layout({ children, title }: LayoutProps) {
   const [location] = useLocation();
   const { currentUser, userData, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -83,44 +84,42 @@ export function Layout({ children }: LayoutProps) {
     <div className="flex h-screen overflow-hidden">
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
-        <div 
+        <div
           className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
-      <div 
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-auto lg:z-auto ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+      <div
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-auto lg:z-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
       >
         <div className="flex flex-col h-full">
           <div className="flex items-center justify-between h-16 px-4 border-b">
             <h2 className="text-xl font-bold text-gray-800">Hostel Meals</h2>
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => setSidebarOpen(false)}
               className="lg:hidden"
             >
               <X className="h-5 w-5" />
             </Button>
           </div>
-          
+
           <div className="flex-grow overflow-y-auto py-4">
             <nav className="px-2 space-y-1">
               {navLinks.map((link) => (
-                <Link 
-                  key={link.href} 
+                <Link
+                  key={link.href}
                   href={link.href}
                 >
-                  <a 
-                    className={`flex items-center px-4 py-2 text-sm rounded-md transition-colors ${
-                      location === link.href 
-                        ? 'bg-primary text-primary-foreground' 
+                  <a
+                    className={`flex items-center px-4 py-2 text-sm rounded-md transition-colors ${location === link.href
+                        ? 'bg-primary text-primary-foreground'
                         : 'text-gray-600 hover:bg-gray-100'
-                    }`}
+                      }`}
                     onClick={() => setSidebarOpen(false)}
                   >
                     {link.icon}
@@ -130,7 +129,7 @@ export function Layout({ children }: LayoutProps) {
               ))}
             </nav>
           </div>
-          
+
           <div className="p-4 border-t">
             {currentUser && (
               <div className="flex items-center justify-between">
@@ -174,20 +173,20 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </div>
-      
+
       {/* Main Content */}
       <div className="flex-1 overflow-y-auto">
         {/* Top Navigation Bar */}
         <header className="h-16 border-b bg-white flex items-center justify-between px-4 lg:px-6">
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setSidebarOpen(true)}
             className="lg:hidden"
           >
             <Menu className="h-6 w-6" />
           </Button>
-          
+
           <div className="lg:hidden font-semibold">Hostel Meals</div>
 
           <DropdownMenu>
@@ -219,7 +218,7 @@ export function Layout({ children }: LayoutProps) {
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
-        
+
         {/* Page Content */}
         <main>
           {children}

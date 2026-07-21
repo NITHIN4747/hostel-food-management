@@ -10,21 +10,27 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function StudentProfile() {
   const { userData } = useAuth();
-  
+
   const { data: mealStats, isLoading: statsLoading } = useQuery({
-    queryKey: ['/api/student/meal-stats'],
-    queryFn: () => apiRequest('/api/student/meal-stats'),
-    enabled: !!userData,
-  });
-  
-  const { data: attendanceHistory, isLoading: historyLoading } = useQuery({
-    queryKey: ['/api/student/attendance-history'],
-    queryFn: () => apiRequest('/api/student/attendance-history'),
-    enabled: !!userData,
+    queryKey: [`/api/attendance/stats/${userData?.id}`],
+    queryFn: async () => {
+      const res = await apiRequest('GET', `/api/attendance/stats/${userData?.id}`);
+      return res.json();
+    },
+    enabled: !!userData && !!userData.id,
   });
 
-  if (!userData) {
-    return <div>Loading...</div>;
+  const { data: attendanceHistory, isLoading: historyLoading } = useQuery({
+    queryKey: [`/api/attendance/history/${userData?.id}`],
+    queryFn: async () => {
+      const res = await apiRequest('GET', `/api/attendance/history/${userData?.id}`);
+      return res.json();
+    },
+    enabled: !!userData && !!userData.id,
+  });
+
+  if (!userData || !userData.id) {
+    return <div>Loading profile...</div>;
   }
 
   const getInitials = (name: string) => {
@@ -55,22 +61,22 @@ export default function StudentProfile() {
                 <Badge variant="outline" className="mt-2">{userData.role}</Badge>
               </div>
             </div>
-            
+
             <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4">
-              <InfoCard 
-                title="Hostel Room" 
-                value={userData.hostelRoom || 'Not Assigned'} 
-                description="Your assigned room" 
+              <InfoCard
+                title="Hostel Room"
+                value={userData.hostelRoom || 'Not Assigned'}
+                description="Your assigned room"
               />
-              <InfoCard 
-                title="Total Meals Attended" 
-                value={statsLoading ? <Skeleton className="h-7 w-20" /> : mealStats?.totalAttended || '0'} 
-                description="Meals attended this semester" 
+              <InfoCard
+                title="Total Meals Attended"
+                value={statsLoading ? <Skeleton className="h-7 w-20" /> : mealStats?.totalAttended || '0'}
+                description="Meals attended this semester"
               />
-              <InfoCard 
-                title="Total Savings" 
-                value={statsLoading ? <Skeleton className="h-7 w-20" /> : `₹${mealStats?.totalSavings || '0'}`} 
-                description="Amount saved this semester" 
+              <InfoCard
+                title="Total Savings"
+                value={statsLoading ? <Skeleton className="h-7 w-20" /> : `₹${mealStats?.totalSavings || '0'}`}
+                description="Amount saved this semester"
               />
             </div>
           </div>
@@ -87,7 +93,7 @@ export default function StudentProfile() {
               <TabsTrigger value="history">Attendance History</TabsTrigger>
               <TabsTrigger value="nutrition">Nutritional Summary</TabsTrigger>
             </TabsList>
-            
+
             <TabsContent value="history">
               {historyLoading ? (
                 <div className="space-y-2">
@@ -107,7 +113,7 @@ export default function StudentProfile() {
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
-                      {(attendanceHistory || []).map((record, idx) => (
+                      {(attendanceHistory || []).map((record: any, idx: number) => (
                         <tr key={idx}>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{record.date}</td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{record.mealType}</td>
@@ -136,29 +142,29 @@ export default function StudentProfile() {
                 </div>
               )}
             </TabsContent>
-            
+
             <TabsContent value="nutrition">
               <div className="space-y-4">
                 <p className="text-sm text-gray-500">
                   Your meal nutritional information and dietary tracking will appear here.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <NutritionCard 
-                    title="Average Calories" 
-                    value="2150" 
-                    target="2200" 
+                  <NutritionCard
+                    title="Average Calories"
+                    value="2150"
+                    target="2200"
                     unit="kcal"
                   />
-                  <NutritionCard 
-                    title="Average Protein" 
-                    value="65" 
-                    target="70" 
+                  <NutritionCard
+                    title="Average Protein"
+                    value="65"
+                    target="70"
                     unit="g"
                   />
-                  <NutritionCard 
-                    title="Average Carbs" 
-                    value="280" 
-                    target="300" 
+                  <NutritionCard
+                    title="Average Carbs"
+                    value="280"
+                    target="300"
                     unit="g"
                   />
                 </div>
@@ -196,14 +202,14 @@ interface NutritionCardProps {
 
 function NutritionCard({ title, value, target, unit }: NutritionCardProps) {
   const percentage = Math.min(100, Math.round((parseInt(value) / parseInt(target)) * 100));
-  
+
   return (
     <div className="bg-gray-50 p-4 rounded-lg">
       <h3 className="text-sm font-medium text-gray-500">{title}</h3>
       <div className="mt-1 text-2xl font-semibold">{value} <span className="text-sm font-normal">{unit}</span></div>
       <div className="mt-2 w-full bg-gray-200 rounded-full h-2.5">
-        <div 
-          className="bg-primary h-2.5 rounded-full" 
+        <div
+          className="bg-primary h-2.5 rounded-full"
           style={{ width: `${percentage}%` }}
         ></div>
       </div>

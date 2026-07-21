@@ -25,27 +25,24 @@ export default function LeaveRequestsList({ userId, isAdmin = false }: LeaveRequ
       const url = isAdmin
         ? '/api/leave-requests'
         : `/api/leave-requests?userId=${userId}`;
-      
+
       const response = await fetch(url);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch leave requests');
       }
-      
+
       return response.json();
     }
   });
 
   const handleStatusUpdate = async (id: number, status: string) => {
     try {
-      await apiRequest(`/api/leave-requests/${id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status }),
-      });
+      await apiRequest('PATCH', `/api/leave-requests/${id}/status`, { status });
 
       // Invalidate the query to refetch data
       queryClient.invalidateQueries({ queryKey: ['/api/leave-requests'] });
-      
+
       toast({
         title: "Status updated",
         description: `Request has been ${status}`,
@@ -71,7 +68,7 @@ export default function LeaveRequestsList({ userId, isAdmin = false }: LeaveRequ
         );
       case 'approved':
         return (
-          <Badge variant="success" className="flex items-center gap-1 bg-green-100 text-green-800">
+          <Badge variant="outline" className="flex items-center gap-1 bg-green-100 text-green-800 border-transparent">
             <CheckCircle size={14} />
             Approved
           </Badge>
@@ -121,8 +118,8 @@ export default function LeaveRequestsList({ userId, isAdmin = false }: LeaveRequ
       <CardContent>
         <div className="space-y-4">
           {leaveRequests.map((request: LeaveRequest) => (
-            <div 
-              key={request.id} 
+            <div
+              key={request.id}
               className="border rounded-lg p-4 shadow-sm"
             >
               <div className="flex justify-between items-start mb-2">
@@ -136,7 +133,7 @@ export default function LeaveRequestsList({ userId, isAdmin = false }: LeaveRequ
                 </div>
                 {getStatusBadge(request.status)}
               </div>
-              
+
               <div className="mt-2 text-sm border-t pt-2">
                 <strong>Reason:</strong> {request.reason}
               </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Container,
@@ -56,14 +56,15 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogContent,
-  AlertDialogOverlay
+  AlertDialogOverlay,
+  VStack
 } from "@chakra-ui/react";
-import { 
-  FiSearch, 
-  FiPlus, 
-  FiEdit, 
-  FiTrash2, 
-  FiUser, 
+import {
+  FiSearch,
+  FiPlus,
+  FiEdit,
+  FiTrash2,
+  FiUser,
   FiMail,
   FiFilter,
   FiUserPlus,
@@ -73,26 +74,26 @@ import {
   FiDownload,
   FiKey
 } from "react-icons/fi";
-import { 
-  collection, 
-  query, 
-  where, 
-  orderBy, 
-  getDocs, 
-  doc, 
-  updateDoc, 
-  deleteDoc, 
-  getDoc, 
-  addDoc, 
+import {
+  collection,
+  query,
+  where,
+  orderBy,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc,
+  getDoc,
+  addDoc,
   Timestamp,
   startAfter,
   limit
 } from "firebase/firestore";
-import { 
-  createUserWithEmailAndPassword, 
+import {
+  createUserWithEmailAndPassword,
   updateProfile,
-  sendPasswordResetEmail, 
-  deleteUser, 
+  sendPasswordResetEmail,
+  deleteUser,
   getAuth
 } from "firebase/auth";
 import { db } from "../../firebase/config";
@@ -117,7 +118,7 @@ const UserManagement = () => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const { userData, isAdmin } = useAuth();
   const auth = getAuth();
-  
+
   const [users, setUsers] = useState<User[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -126,7 +127,7 @@ const UserManagement = () => {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  
+
   // New user form
   const [newUser, setNewUser] = useState({
     email: "",
@@ -135,7 +136,7 @@ const UserManagement = () => {
     role: "student",
     hostelRoom: ""
   });
-  
+
   // Form errors
   const [formErrors, setFormErrors] = useState({
     email: "",
@@ -143,11 +144,11 @@ const UserManagement = () => {
     displayName: "",
     hostelRoom: ""
   });
-  
+
   // Alert dialog for deletion
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const cancelRef = React.useRef<HTMLButtonElement>(null);
-  
+
   // Stats
   const [stats, setStats] = useState({
     total: 0,
@@ -157,31 +158,31 @@ const UserManagement = () => {
     active: 0,
     inactive: 0
   });
-  
+
   // Fetch users
   useEffect(() => {
     const fetchUsers = async () => {
       if (!isAdmin) return;
-      
+
       try {
         setLoading(true);
-        
+
         const usersRef = collection(db, "users");
         const usersQuery = query(
           usersRef,
           orderBy("createdAt", "desc")
         );
-        
+
         const querySnapshot = await getDocs(usersQuery);
         const usersList: User[] = [];
-        
+
         querySnapshot.forEach((doc) => {
           const data = doc.data();
-          
-          const createdAt = data.createdAt instanceof Timestamp 
+
+          const createdAt = data.createdAt instanceof Timestamp
             ? data.createdAt.toDate().toLocaleString()
             : new Date().toLocaleString();
-          
+
           usersList.push({
             id: doc.id,
             uid: data.uid,
@@ -194,10 +195,10 @@ const UserManagement = () => {
             status: data.status || "active"
           });
         });
-        
+
         setUsers(usersList);
         setFilteredUsers(usersList);
-        
+
         // Calculate stats
         const total = usersList.length;
         const students = usersList.filter(user => user.role === "student").length;
@@ -205,7 +206,7 @@ const UserManagement = () => {
         const admins = usersList.filter(user => user.role === "admin").length;
         const active = usersList.filter(user => user.status === "active").length;
         const inactive = usersList.filter(user => user.status === "inactive").length;
-        
+
         setStats({
           total,
           students,
@@ -214,7 +215,7 @@ const UserManagement = () => {
           active,
           inactive
         });
-        
+
       } catch (error) {
         console.error("Error fetching users:", error);
         toast({
@@ -228,38 +229,38 @@ const UserManagement = () => {
         setLoading(false);
       }
     };
-    
+
     fetchUsers();
   }, [isAdmin, toast]);
-  
+
   // Apply filters
   useEffect(() => {
     let result = users;
-    
+
     // Apply role filter
     if (roleFilter !== "all") {
       result = result.filter(user => user.role === roleFilter);
     }
-    
+
     // Apply status filter
     if (statusFilter !== "all") {
       result = result.filter(user => user.status === statusFilter);
     }
-    
+
     // Apply search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       result = result.filter(
-        user => 
-          user.displayName.toLowerCase().includes(query) || 
+        user =>
+          user.displayName.toLowerCase().includes(query) ||
           user.email.toLowerCase().includes(query) ||
           (user.hostelRoom && user.hostelRoom.toLowerCase().includes(query))
       );
     }
-    
+
     setFilteredUsers(result);
   }, [users, roleFilter, statusFilter, searchQuery]);
-  
+
   // Handle input change for new user form
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -267,7 +268,7 @@ const UserManagement = () => {
       ...prev,
       [name]: value
     }));
-    
+
     // Clear error when user types
     if (formErrors[name as keyof typeof formErrors]) {
       setFormErrors(prev => ({
@@ -276,7 +277,7 @@ const UserManagement = () => {
       }));
     }
   };
-  
+
   // Validate form
   const validateForm = () => {
     const errors = {
@@ -286,7 +287,7 @@ const UserManagement = () => {
       hostelRoom: ""
     };
     let isValid = true;
-    
+
     // Email validation
     if (!newUser.email) {
       errors.email = "Email is required";
@@ -295,7 +296,7 @@ const UserManagement = () => {
       errors.email = "Email is invalid";
       isValid = false;
     }
-    
+
     // Password validation (only for new users)
     if (!isEditMode) {
       if (!newUser.password) {
@@ -306,42 +307,42 @@ const UserManagement = () => {
         isValid = false;
       }
     }
-    
+
     // Display name validation
     if (!newUser.displayName) {
       errors.displayName = "Name is required";
       isValid = false;
     }
-    
+
     // Hostel room validation (only for students)
     if (newUser.role === "student" && !newUser.hostelRoom) {
       errors.hostelRoom = "Hostel room is required for students";
       isValid = false;
     }
-    
+
     setFormErrors(errors);
     return isValid;
   };
-  
+
   // Create new user
   const handleCreateUser = async () => {
     if (!validateForm()) return;
-    
+
     try {
       setLoading(true);
-      
+
       // Create user in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         newUser.email,
         newUser.password
       );
-      
+
       // Update user profile
       await updateProfile(userCredential.user, {
         displayName: newUser.displayName,
       });
-      
+
       // Create user document in Firestore
       const usersRef = collection(db, "users");
       const userData = {
@@ -354,9 +355,9 @@ const UserManagement = () => {
         createdAt: Timestamp.fromDate(new Date()),
         status: "active"
       };
-      
+
       const docRef = await addDoc(usersRef, userData);
-      
+
       // Add to local state
       const newUserData: User = {
         id: docRef.id,
@@ -368,9 +369,9 @@ const UserManagement = () => {
         createdAt: new Date().toLocaleString(),
         status: "active"
       };
-      
+
       setUsers(prev => [newUserData, ...prev]);
-      
+
       // Update stats
       setStats(prev => ({
         ...prev,
@@ -378,7 +379,7 @@ const UserManagement = () => {
         [newUser.role + "s"]: prev[newUser.role + "s" as keyof typeof prev] + 1,
         active: prev.active + 1
       }));
-      
+
       // Log activity
       await addDoc(collection(db, "activity_logs"), {
         userId: userData?.uid,
@@ -388,7 +389,7 @@ const UserManagement = () => {
         metadata: { userId: userCredential.user.uid },
         createdAt: Timestamp.fromDate(new Date())
       });
-      
+
       toast({
         title: "User Created",
         description: `New ${newUser.role} account created successfully`,
@@ -396,7 +397,7 @@ const UserManagement = () => {
         duration: 3000,
         isClosable: true,
       });
-      
+
       // Reset form
       setNewUser({
         email: "",
@@ -405,9 +406,9 @@ const UserManagement = () => {
         role: "student",
         hostelRoom: ""
       });
-      
+
       onClose();
-      
+
     } catch (error: any) {
       console.error("Error creating user:", error);
       toast({
@@ -421,39 +422,39 @@ const UserManagement = () => {
       setLoading(false);
     }
   };
-  
+
   // Update user
   const handleUpdateUser = async () => {
     if (!selectedUser || !validateForm()) return;
-    
+
     try {
       setLoading(true);
-      
+
       // Update user in Firestore
       const userRef = doc(db, "users", selectedUser.id);
-      
+
       const updateData = {
         displayName: newUser.displayName,
         role: newUser.role,
         hostelRoom: newUser.role === "student" ? newUser.hostelRoom : ""
       };
-      
+
       await updateDoc(userRef, updateData);
-      
+
       // Update local state
-      setUsers(prev => 
-        prev.map(user => 
-          user.id === selectedUser.id 
-            ? { 
-                ...user, 
-                displayName: newUser.displayName,
-                role: newUser.role as "admin" | "warden" | "student",
-                hostelRoom: newUser.role === "student" ? newUser.hostelRoom : "",
-              }
+      setUsers(prev =>
+        prev.map(user =>
+          user.id === selectedUser.id
+            ? {
+              ...user,
+              displayName: newUser.displayName,
+              role: newUser.role as "admin" | "warden" | "student",
+              hostelRoom: newUser.role === "student" ? newUser.hostelRoom : "",
+            }
             : user
         )
       );
-      
+
       // Update stats if role changed
       if (selectedUser.role !== newUser.role) {
         setStats(prev => ({
@@ -462,7 +463,7 @@ const UserManagement = () => {
           [newUser.role + "s"]: prev[newUser.role + "s" as keyof typeof prev] + 1
         }));
       }
-      
+
       // Log activity
       await addDoc(collection(db, "activity_logs"), {
         userId: userData?.uid,
@@ -472,7 +473,7 @@ const UserManagement = () => {
         metadata: { userId: selectedUser.uid },
         createdAt: Timestamp.fromDate(new Date())
       });
-      
+
       toast({
         title: "User Updated",
         description: "User account updated successfully",
@@ -480,9 +481,9 @@ const UserManagement = () => {
         duration: 3000,
         isClosable: true,
       });
-      
+
       onClose();
-      
+
     } catch (error: any) {
       console.error("Error updating user:", error);
       toast({
@@ -497,36 +498,36 @@ const UserManagement = () => {
       setSelectedUser(null);
     }
   };
-  
+
   // Toggle user status (active/inactive)
   const handleToggleUserStatus = async (user: User) => {
     try {
       setLoading(true);
-      
+
       const newStatus = user.status === "active" ? "inactive" : "active";
-      
+
       // Update user in Firestore
       const userRef = doc(db, "users", user.id);
       await updateDoc(userRef, {
         status: newStatus
       });
-      
+
       // Update local state
-      setUsers(prev => 
-        prev.map(u => 
-          u.id === user.id 
+      setUsers(prev =>
+        prev.map(u =>
+          u.id === user.id
             ? { ...u, status: newStatus as "active" | "inactive" }
             : u
         )
       );
-      
+
       // Update stats
       setStats(prev => ({
         ...prev,
         active: newStatus === "active" ? prev.active + 1 : prev.active - 1,
         inactive: newStatus === "inactive" ? prev.inactive + 1 : prev.inactive - 1
       }));
-      
+
       // Log activity
       await addDoc(collection(db, "activity_logs"), {
         userId: userData?.uid,
@@ -536,7 +537,7 @@ const UserManagement = () => {
         metadata: { userId: user.uid, status: newStatus },
         createdAt: Timestamp.fromDate(new Date())
       });
-      
+
       toast({
         title: "Status Updated",
         description: `User is now ${newStatus}`,
@@ -544,7 +545,7 @@ const UserManagement = () => {
         duration: 3000,
         isClosable: true,
       });
-      
+
     } catch (error: any) {
       console.error("Error toggling user status:", error);
       toast({
@@ -558,14 +559,14 @@ const UserManagement = () => {
       setLoading(false);
     }
   };
-  
+
   // Reset user password
   const handleResetPassword = async (user: User) => {
     try {
       setLoading(true);
-      
+
       await sendPasswordResetEmail(auth, user.email);
-      
+
       // Log activity
       await addDoc(collection(db, "activity_logs"), {
         userId: userData?.uid,
@@ -575,7 +576,7 @@ const UserManagement = () => {
         metadata: { userId: user.uid },
         createdAt: Timestamp.fromDate(new Date())
       });
-      
+
       toast({
         title: "Password Reset Email Sent",
         description: `A password reset email has been sent to ${user.email}`,
@@ -583,7 +584,7 @@ const UserManagement = () => {
         duration: 5000,
         isClosable: true,
       });
-      
+
     } catch (error: any) {
       console.error("Error resetting password:", error);
       toast({
@@ -597,34 +598,34 @@ const UserManagement = () => {
       setLoading(false);
     }
   };
-  
+
   // Delete user
   const handleDeleteUser = async () => {
     if (!selectedUser) return;
-    
+
     try {
       setLoading(true);
-      
+
       // Delete user from Firestore
       const userRef = doc(db, "users", selectedUser.id);
       await deleteDoc(userRef);
-      
+
       // Note: Deleting the user from Firebase Auth would require additional setup 
       // with Admin SDK or Cloud Functions for proper security implementation.
       // For this demo, we'll just delete from Firestore.
-      
+
       // Update local state
       setUsers(prev => prev.filter(user => user.id !== selectedUser.id));
-      
+
       // Update stats
       setStats(prev => ({
         ...prev,
         total: prev.total - 1,
         [selectedUser.role + "s"]: prev[selectedUser.role + "s" as keyof typeof prev] - 1,
-        [selectedUser.status === "active" ? "active" : "inactive"]: 
+        [selectedUser.status === "active" ? "active" : "inactive"]:
           prev[selectedUser.status === "active" ? "active" : "inactive"] - 1
       }));
-      
+
       // Log activity
       await addDoc(collection(db, "activity_logs"), {
         userId: userData?.uid,
@@ -634,7 +635,7 @@ const UserManagement = () => {
         metadata: { userId: selectedUser.uid },
         createdAt: Timestamp.fromDate(new Date())
       });
-      
+
       toast({
         title: "User Deleted",
         description: "User account has been deleted",
@@ -642,10 +643,10 @@ const UserManagement = () => {
         duration: 3000,
         isClosable: true,
       });
-      
+
       setIsDeleteAlertOpen(false);
       setSelectedUser(null);
-      
+
     } catch (error: any) {
       console.error("Error deleting user:", error);
       toast({
@@ -659,7 +660,7 @@ const UserManagement = () => {
       setLoading(false);
     }
   };
-  
+
   // Open edit user modal
   const handleEditUser = (user: User) => {
     setSelectedUser(user);
@@ -679,7 +680,7 @@ const UserManagement = () => {
     });
     onOpen();
   };
-  
+
   // Handle export users
   const handleExportUsers = () => {
     toast({
@@ -690,7 +691,7 @@ const UserManagement = () => {
       isClosable: true,
     });
   };
-  
+
   // Helper function to get role badge color
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
@@ -704,14 +705,14 @@ const UserManagement = () => {
         return "gray";
     }
   };
-  
+
   return (
     <Box minH="100vh" bg="gray.50">
       <Sidebar />
-      
+
       <Box ml={{ base: 0, md: "64" }}>
         <TopBar title="User Management" />
-        
+
         <Container maxW="7xl" py="6" px={{ base: "4", md: "6", lg: "8" }}>
           <Flex direction="column" mb="8">
             <Heading as="h1" size="lg" mb="4">
@@ -720,7 +721,7 @@ const UserManagement = () => {
             <Text mb="6" color="gray.600">
               Manage user accounts, roles, and permissions
             </Text>
-            
+
             <Grid templateColumns={{ base: "1fr", md: "repeat(3, 1fr)", lg: "repeat(6, 1fr)" }} gap="4" mb="6">
               <Card>
                 <CardBody>
@@ -731,7 +732,7 @@ const UserManagement = () => {
                   </Stat>
                 </CardBody>
               </Card>
-              
+
               <Card>
                 <CardBody>
                   <Stat>
@@ -743,7 +744,7 @@ const UserManagement = () => {
                   </Stat>
                 </CardBody>
               </Card>
-              
+
               <Card>
                 <CardBody>
                   <Stat>
@@ -755,7 +756,7 @@ const UserManagement = () => {
                   </Stat>
                 </CardBody>
               </Card>
-              
+
               <Card>
                 <CardBody>
                   <Stat>
@@ -767,7 +768,7 @@ const UserManagement = () => {
                   </Stat>
                 </CardBody>
               </Card>
-              
+
               <Card>
                 <CardBody>
                   <Stat>
@@ -779,7 +780,7 @@ const UserManagement = () => {
                   </Stat>
                 </CardBody>
               </Card>
-              
+
               <Card>
                 <CardBody>
                   <Stat>
@@ -792,14 +793,14 @@ const UserManagement = () => {
                 </CardBody>
               </Card>
             </Grid>
-            
+
             <Tabs colorScheme="blue" mb="6">
               <TabList>
                 <Tab>Users</Tab>
                 <Tab>Bulk Operations</Tab>
                 <Tab>Access Control</Tab>
               </TabList>
-              
+
               <TabPanels>
                 <TabPanel px="0">
                   <Flex justify="space-between" align="center" mb="4" direction={{ base: "column", md: "row" }} gap="4">
@@ -808,15 +809,15 @@ const UserManagement = () => {
                         <InputLeftElement pointerEvents="none">
                           <FiSearch color="gray.300" />
                         </InputLeftElement>
-                        <Input 
-                          placeholder="Search users..." 
+                        <Input
+                          placeholder="Search users..."
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                         />
                       </InputGroup>
-                      
-                      <Select 
-                        placeholder="Filter by Role" 
+
+                      <Select
+                        placeholder="Filter by Role"
                         maxW="150px"
                         value={roleFilter}
                         onChange={(e) => setRoleFilter(e.target.value)}
@@ -826,9 +827,9 @@ const UserManagement = () => {
                         <option value="warden">Wardens</option>
                         <option value="admin">Admins</option>
                       </Select>
-                      
-                      <Select 
-                        placeholder="Filter by Status" 
+
+                      <Select
+                        placeholder="Filter by Status"
                         maxW="150px"
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
@@ -838,10 +839,10 @@ const UserManagement = () => {
                         <option value="inactive">Inactive</option>
                       </Select>
                     </Flex>
-                    
+
                     <Flex gap="2">
-                      <Button 
-                        leftIcon={<FiPlus />} 
+                      <Button
+                        leftIcon={<FiPlus />}
                         colorScheme="blue"
                         onClick={() => {
                           setSelectedUser(null);
@@ -864,10 +865,10 @@ const UserManagement = () => {
                       >
                         Add User
                       </Button>
-                      
-                      <Button 
-                        leftIcon={<FiDownload />} 
-                        colorScheme="blue" 
+
+                      <Button
+                        leftIcon={<FiDownload />}
+                        colorScheme="blue"
                         variant="outline"
                         onClick={handleExportUsers}
                       >
@@ -875,7 +876,7 @@ const UserManagement = () => {
                       </Button>
                     </Flex>
                   </Flex>
-                  
+
                   {loading && !users.length ? (
                     <Center p="10">
                       <Spinner size="xl" color="blue.500" thickness="4px" />
@@ -885,16 +886,16 @@ const UserManagement = () => {
                       <Box textAlign="center">
                         <Heading size="md" mb="3">No Users Found</Heading>
                         <Text color="gray.500" mb="4">
-                          {searchQuery 
-                            ? "No users match your search criteria" 
-                            : roleFilter !== "all" 
+                          {searchQuery
+                            ? "No users match your search criteria"
+                            : roleFilter !== "all"
                               ? `No ${roleFilter}s found`
                               : statusFilter !== "all"
                                 ? `No ${statusFilter} users found`
                                 : "No users have been added yet"}
                         </Text>
-                        <Button 
-                          leftIcon={<FiUserPlus />} 
+                        <Button
+                          leftIcon={<FiUserPlus />}
                           colorScheme="blue"
                           onClick={() => {
                             setSelectedUser(null);
@@ -946,8 +947,8 @@ const UserManagement = () => {
                               <Td>{user.createdAt}</Td>
                               <Td>
                                 <Flex align="center">
-                                  <Switch 
-                                    colorScheme="green" 
+                                  <Switch
+                                    colorScheme="green"
                                     isChecked={user.status === "active"}
                                     onChange={() => handleToggleUserStatus(user)}
                                     isDisabled={loading}
@@ -996,11 +997,11 @@ const UserManagement = () => {
                     </Box>
                   )}
                 </TabPanel>
-                
+
                 <TabPanel>
                   <Box p="6" bg="white" borderRadius="md" shadow="sm">
                     <Heading size="md" mb="4">Bulk User Operations</Heading>
-                    
+
                     <Grid templateColumns={{ base: "1fr", md: "1fr 1fr" }} gap="6">
                       <Box borderWidth="1px" borderRadius="md" p="4">
                         <Heading size="sm" mb="3">Bulk Import</Heading>
@@ -1018,7 +1019,7 @@ const UserManagement = () => {
                           </Button>
                         </Flex>
                       </Box>
-                      
+
                       <Box borderWidth="1px" borderRadius="md" p="4">
                         <Heading size="sm" mb="3">Bulk Actions</Heading>
                         <Text fontSize="sm" color="gray.600" mb="4">
@@ -1039,7 +1040,7 @@ const UserManagement = () => {
                     </Grid>
                   </Box>
                 </TabPanel>
-                
+
                 <TabPanel>
                   <Box p="6" bg="white" borderRadius="md" shadow="sm" textAlign="center">
                     <Text color="gray.600">Access control settings and permissions will be displayed here.</Text>
@@ -1050,7 +1051,7 @@ const UserManagement = () => {
           </Flex>
         </Container>
       </Box>
-      
+
       {/* Add/Edit User Modal */}
       <Modal isOpen={isOpen} onClose={onClose} size="md">
         <ModalOverlay />
@@ -1061,8 +1062,8 @@ const UserManagement = () => {
             <VStack spacing="4">
               <FormControl isRequired isInvalid={!!formErrors.email} isDisabled={isEditMode}>
                 <FormLabel>Email</FormLabel>
-                <Input 
-                  type="email" 
+                <Input
+                  type="email"
                   name="email"
                   value={newUser.email}
                   onChange={handleInputChange}
@@ -1070,12 +1071,12 @@ const UserManagement = () => {
                 />
                 {formErrors.email && <FormErrorMessage>{formErrors.email}</FormErrorMessage>}
               </FormControl>
-              
+
               {!isEditMode && (
                 <FormControl isRequired isInvalid={!!formErrors.password}>
                   <FormLabel>Password</FormLabel>
-                  <Input 
-                    type="password" 
+                  <Input
+                    type="password"
                     name="password"
                     value={newUser.password}
                     onChange={handleInputChange}
@@ -1084,10 +1085,10 @@ const UserManagement = () => {
                   {formErrors.password && <FormErrorMessage>{formErrors.password}</FormErrorMessage>}
                 </FormControl>
               )}
-              
+
               <FormControl isRequired isInvalid={!!formErrors.displayName}>
                 <FormLabel>Full Name</FormLabel>
-                <Input 
+                <Input
                   name="displayName"
                   value={newUser.displayName}
                   onChange={handleInputChange}
@@ -1095,7 +1096,7 @@ const UserManagement = () => {
                 />
                 {formErrors.displayName && <FormErrorMessage>{formErrors.displayName}</FormErrorMessage>}
               </FormControl>
-              
+
               <FormControl isRequired>
                 <FormLabel>Role</FormLabel>
                 <Select
@@ -1108,11 +1109,11 @@ const UserManagement = () => {
                   <option value="admin">Admin</option>
                 </Select>
               </FormControl>
-              
+
               {newUser.role === "student" && (
                 <FormControl isRequired isInvalid={!!formErrors.hostelRoom}>
                   <FormLabel>Hostel Room</FormLabel>
-                  <Input 
+                  <Input
                     name="hostelRoom"
                     value={newUser.hostelRoom}
                     onChange={handleInputChange}
@@ -1128,7 +1129,7 @@ const UserManagement = () => {
             <Button variant="ghost" mr={3} onClick={onClose}>
               Cancel
             </Button>
-            <Button 
+            <Button
               colorScheme="blue"
               onClick={isEditMode ? handleUpdateUser : handleCreateUser}
               isLoading={loading}
@@ -1138,7 +1139,7 @@ const UserManagement = () => {
           </ModalFooter>
         </ModalContent>
       </Modal>
-      
+
       {/* Delete User Alert Dialog */}
       <AlertDialog
         isOpen={isDeleteAlertOpen}
@@ -1159,9 +1160,9 @@ const UserManagement = () => {
               <Button ref={cancelRef} onClick={() => setIsDeleteAlertOpen(false)}>
                 Cancel
               </Button>
-              <Button 
-                colorScheme="red" 
-                onClick={handleDeleteUser} 
+              <Button
+                colorScheme="red"
+                onClick={handleDeleteUser}
                 ml={3}
                 isLoading={loading}
               >

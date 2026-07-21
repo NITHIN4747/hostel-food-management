@@ -53,12 +53,12 @@ import {
   Spinner,
   Center
 } from "@chakra-ui/react";
-import { 
-  FiPlus, 
-  FiCalendar, 
-  FiCheck, 
-  FiX, 
-  FiUser, 
+import {
+  FiPlus,
+  FiCalendar,
+  FiCheck,
+  FiX,
+  FiUser,
   FiClock,
   FiHome,
   FiMoreVertical,
@@ -92,28 +92,29 @@ interface LeaveRequest {
 const LeaveManagement = () => {
   const toast = useToast();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const { userData, isAdmin, isWarden } = useAuth();
-  
+  const { userData, isAdmin } = useAuth();
+  const isWarden = userData?.role === 'warden';
+
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
   const [filteredRequests, setFilteredRequests] = useState<LeaveRequest[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [selectedLeave, setSelectedLeave] = useState<LeaveRequest | null>(null);
   const [adminNotes, setAdminNotes] = useState<string>("");
-  
+
   // New leave request form
   const [newLeave, setNewLeave] = useState({
     startDate: "",
     endDate: "",
     reason: ""
   });
-  
+
   const [formErrors, setFormErrors] = useState({
     startDate: "",
     endDate: "",
     reason: ""
   });
-  
+
   // Stats for admin/warden
   const [stats, setStats] = useState({
     total: 0,
@@ -122,16 +123,16 @@ const LeaveManagement = () => {
     rejected: 0,
     currentOnLeave: 0
   });
-  
+
   // Fetch leave requests
   useEffect(() => {
     const fetchLeaveRequests = async () => {
       try {
         setLoading(true);
-        
+
         const leaveRef = collection(db, "leave_requests");
         let leaveQuery;
-        
+
         if (isAdmin || isWarden) {
           // Admins and wardens can see all leave requests
           leaveQuery = query(
@@ -146,18 +147,18 @@ const LeaveManagement = () => {
             orderBy("createdAt", "desc")
           );
         }
-        
+
         const querySnapshot = await getDocs(leaveQuery);
         const leaves: LeaveRequest[] = [];
-        
+
         for (const docSnapshot of querySnapshot.docs) {
           const data = docSnapshot.data();
-          
+
           // Get student details if admin/warden
           let studentName = userData?.displayName || "";
           let room = userData?.hostelRoom || "";
-          let avatar = userData?.photoURL || "";
-          
+          let avatar = (userData as any)?.photoURL || "";
+
           if (isAdmin || isWarden) {
             try {
               const studentDoc = await getDoc(doc(db, "users", data.userId));
@@ -171,20 +172,20 @@ const LeaveManagement = () => {
               console.error("Error fetching student data:", error);
             }
           }
-          
+
           // Format dates
-          const startDate = data.startDate instanceof Timestamp 
+          const startDate = data.startDate instanceof Timestamp
             ? data.startDate.toDate().toISOString().split('T')[0]
             : "";
-          
-          const endDate = data.endDate instanceof Timestamp 
+
+          const endDate = data.endDate instanceof Timestamp
             ? data.endDate.toDate().toISOString().split('T')[0]
             : "";
-          
-          const createdAt = data.createdAt instanceof Timestamp 
+
+          const createdAt = data.createdAt instanceof Timestamp
             ? data.createdAt.toDate().toLocaleString()
             : new Date().toLocaleString();
-          
+
           leaves.push({
             id: docSnapshot.id,
             userId: data.userId,
@@ -200,10 +201,10 @@ const LeaveManagement = () => {
             createdAt
           });
         }
-        
+
         setLeaveRequests(leaves);
         setFilteredRequests(leaves);
-        
+
         // Calculate stats
         const now = new Date();
         const total = leaves.length;
@@ -212,14 +213,14 @@ const LeaveManagement = () => {
         const rejected = leaves.filter(l => l.status === "rejected").length;
         const currentOnLeave = leaves.filter(l => {
           if (l.status !== "approved") return false;
-          
+
           const start = new Date(l.startDate);
           const end = new Date(l.endDate);
           end.setHours(23, 59, 59, 999); // Include the full end day
-          
+
           return now >= start && now <= end;
         }).length;
-        
+
         setStats({
           total,
           pending,
@@ -227,7 +228,7 @@ const LeaveManagement = () => {
           rejected,
           currentOnLeave
         });
-        
+
       } catch (error) {
         console.error("Error fetching leave requests:", error);
         toast({
@@ -241,10 +242,10 @@ const LeaveManagement = () => {
         setLoading(false);
       }
     };
-    
+
     fetchLeaveRequests();
   }, [userData, isAdmin, isWarden, toast]);
-  
+
   // Filter leave requests
   useEffect(() => {
     if (filterStatus === "all") {
@@ -253,7 +254,7 @@ const LeaveManagement = () => {
       setFilteredRequests(leaveRequests.filter(leave => leave.status === filterStatus));
     }
   }, [filterStatus, leaveRequests]);
-  
+
   // Handle input change for new leave request
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -261,7 +262,7 @@ const LeaveManagement = () => {
       ...prev,
       [name]: value
     }));
-    
+
     // Clear error when user types
     if (formErrors[name as keyof typeof formErrors]) {
       setFormErrors(prev => ({
@@ -270,7 +271,7 @@ const LeaveManagement = () => {
       }));
     }
   };
-  
+
   // Validate form
   const validateForm = () => {
     const errors = {
@@ -279,35 +280,35 @@ const LeaveManagement = () => {
       reason: ""
     };
     let isValid = true;
-    
+
     if (!newLeave.startDate) {
       errors.startDate = "Start date is required";
       isValid = false;
     }
-    
+
     if (!newLeave.endDate) {
       errors.endDate = "End date is required";
       isValid = false;
     }
-    
+
     if (newLeave.startDate && newLeave.endDate) {
       const start = new Date(newLeave.startDate);
       const end = new Date(newLeave.endDate);
-      
+
       if (start > end) {
         errors.endDate = "End date cannot be before start date";
         isValid = false;
       }
-      
+
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      
+
       if (start < today) {
         errors.startDate = "Start date cannot be in the past";
         isValid = false;
       }
     }
-    
+
     if (!newLeave.reason) {
       errors.reason = "Reason is required";
       isValid = false;
@@ -315,18 +316,18 @@ const LeaveManagement = () => {
       errors.reason = "Please provide a more detailed reason";
       isValid = false;
     }
-    
+
     setFormErrors(errors);
     return isValid;
   };
-  
+
   // Submit new leave request
   const handleSubmitLeave = async () => {
     if (!validateForm()) return;
-    
+
     try {
       setLoading(true);
-      
+
       const leaveRef = collection(db, "leave_requests");
       const newLeaveData = {
         userId: userData?.uid,
@@ -336,9 +337,9 @@ const LeaveManagement = () => {
         status: "pending",
         createdAt: Timestamp.fromDate(new Date())
       };
-      
+
       const docRef = await addDoc(leaveRef, newLeaveData);
-      
+
       // Log activity
       await addDoc(collection(db, "activity_logs"), {
         userId: userData?.uid,
@@ -348,7 +349,7 @@ const LeaveManagement = () => {
         metadata: { leaveId: docRef.id },
         createdAt: Timestamp.fromDate(new Date())
       });
-      
+
       // Add to local state
       const now = new Date().toLocaleString();
       const newRequest: LeaveRequest = {
@@ -356,31 +357,31 @@ const LeaveManagement = () => {
         userId: userData?.uid || "",
         studentName: userData?.displayName || "",
         room: userData?.hostelRoom || "",
-        avatar: userData?.photoURL,
+        avatar: (userData as any)?.photoURL,
         startDate: newLeave.startDate,
         endDate: newLeave.endDate,
         reason: newLeave.reason,
         status: "pending",
         createdAt: now
       };
-      
+
       setLeaveRequests(prev => [newRequest, ...prev]);
       setFilteredRequests(prev => [newRequest, ...prev]);
-      
+
       // Update stats
       setStats(prev => ({
         ...prev,
         total: prev.total + 1,
         pending: prev.pending + 1
       }));
-      
+
       // Reset form
       setNewLeave({
         startDate: "",
         endDate: "",
         reason: ""
       });
-      
+
       toast({
         title: "Leave Request Submitted",
         description: "Your leave request has been submitted for approval",
@@ -388,9 +389,9 @@ const LeaveManagement = () => {
         duration: 3000,
         isClosable: true,
       });
-      
+
       onClose();
-      
+
     } catch (error) {
       console.error("Error submitting leave request:", error);
       toast({
@@ -404,21 +405,21 @@ const LeaveManagement = () => {
       setLoading(false);
     }
   };
-  
+
   // Handle approve leave
   const handleApproveLeave = async () => {
     if (!selectedLeave) return;
-    
+
     try {
       setLoading(true);
-      
+
       const leaveRef = doc(db, "leave_requests", selectedLeave.id);
       await updateDoc(leaveRef, {
         status: "approved",
         approvedBy: userData?.uid,
         notes: adminNotes
       });
-      
+
       // Log activity
       await addDoc(collection(db, "activity_logs"), {
         userId: userData?.uid,
@@ -428,24 +429,24 @@ const LeaveManagement = () => {
         metadata: { leaveId: selectedLeave.id, studentId: selectedLeave.userId },
         createdAt: Timestamp.fromDate(new Date())
       });
-      
+
       // Update local state
-      setLeaveRequests(prev => 
-        prev.map(leave => 
-          leave.id === selectedLeave.id 
+      setLeaveRequests(prev =>
+        prev.map(leave =>
+          leave.id === selectedLeave.id
             ? { ...leave, status: "approved", approvedBy: userData?.uid, notes: adminNotes }
             : leave
         )
       );
-      
-      setFilteredRequests(prev => 
-        prev.map(leave => 
-          leave.id === selectedLeave.id 
+
+      setFilteredRequests(prev =>
+        prev.map(leave =>
+          leave.id === selectedLeave.id
             ? { ...leave, status: "approved", approvedBy: userData?.uid, notes: adminNotes }
             : leave
         )
       );
-      
+
       // Update stats
       setStats(prev => ({
         ...prev,
@@ -453,7 +454,7 @@ const LeaveManagement = () => {
         approved: prev.approved + 1,
         currentOnLeave: isCurrentLeave(selectedLeave) ? prev.currentOnLeave + 1 : prev.currentOnLeave
       }));
-      
+
       toast({
         title: "Leave Approved",
         description: `Leave request for ${selectedLeave.studentName} has been approved`,
@@ -461,10 +462,10 @@ const LeaveManagement = () => {
         duration: 3000,
         isClosable: true,
       });
-      
+
       setSelectedLeave(null);
       setAdminNotes("");
-      
+
     } catch (error) {
       console.error("Error approving leave:", error);
       toast({
@@ -478,21 +479,21 @@ const LeaveManagement = () => {
       setLoading(false);
     }
   };
-  
+
   // Handle reject leave
   const handleRejectLeave = async () => {
     if (!selectedLeave) return;
-    
+
     try {
       setLoading(true);
-      
+
       const leaveRef = doc(db, "leave_requests", selectedLeave.id);
       await updateDoc(leaveRef, {
         status: "rejected",
         approvedBy: userData?.uid,
         notes: adminNotes
       });
-      
+
       // Log activity
       await addDoc(collection(db, "activity_logs"), {
         userId: userData?.uid,
@@ -502,31 +503,31 @@ const LeaveManagement = () => {
         metadata: { leaveId: selectedLeave.id, studentId: selectedLeave.userId },
         createdAt: Timestamp.fromDate(new Date())
       });
-      
+
       // Update local state
-      setLeaveRequests(prev => 
-        prev.map(leave => 
-          leave.id === selectedLeave.id 
+      setLeaveRequests(prev =>
+        prev.map(leave =>
+          leave.id === selectedLeave.id
             ? { ...leave, status: "rejected", approvedBy: userData?.uid, notes: adminNotes }
             : leave
         )
       );
-      
-      setFilteredRequests(prev => 
-        prev.map(leave => 
-          leave.id === selectedLeave.id 
+
+      setFilteredRequests(prev =>
+        prev.map(leave =>
+          leave.id === selectedLeave.id
             ? { ...leave, status: "rejected", approvedBy: userData?.uid, notes: adminNotes }
             : leave
         )
       );
-      
+
       // Update stats
       setStats(prev => ({
         ...prev,
         pending: prev.pending - 1,
         rejected: prev.rejected + 1
       }));
-      
+
       toast({
         title: "Leave Rejected",
         description: `Leave request for ${selectedLeave.studentName} has been rejected`,
@@ -534,10 +535,10 @@ const LeaveManagement = () => {
         duration: 3000,
         isClosable: true,
       });
-      
+
       setSelectedLeave(null);
       setAdminNotes("");
-      
+
     } catch (error) {
       console.error("Error rejecting leave:", error);
       toast({
@@ -551,31 +552,31 @@ const LeaveManagement = () => {
       setLoading(false);
     }
   };
-  
+
   // Check if a leave is current
   const isCurrentLeave = (leave: LeaveRequest) => {
     if (leave.status !== "approved") return false;
-    
+
     const now = new Date();
     const start = new Date(leave.startDate);
     const end = new Date(leave.endDate);
     end.setHours(23, 59, 59, 999); // Include the full end day
-    
+
     return now >= start && now <= end;
   };
-  
+
   // Calculate duration of leave
   const calculateDuration = (startDate: string, endDate: string) => {
     const start = new Date(startDate);
     const end = new Date(endDate);
-    
+
     // Calculate the difference in days
     const diffTime = end.getTime() - start.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to include both start and end dates
-    
+
     return diffDays === 1 ? "1 day" : `${diffDays} days`;
   };
-  
+
   // Get status color
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -589,17 +590,17 @@ const LeaveManagement = () => {
         return "gray";
     }
   };
-  
+
   // Handle leave action click
   const handleLeaveAction = (leave: LeaveRequest, action: "view" | "approve" | "reject") => {
     setSelectedLeave(leave);
     setAdminNotes("");
-    
+
     if (action === "approve" || action === "reject") {
       onOpen();
     }
   };
-  
+
   // Handle export
   const handleExport = () => {
     toast({
@@ -610,14 +611,14 @@ const LeaveManagement = () => {
       isClosable: true,
     });
   };
-  
+
   return (
     <Box minH="100vh" bg="gray.50">
       <Sidebar />
-      
+
       <Box ml={{ base: 0, md: "64" }}>
         <TopBar title="Leave Management" />
-        
+
         <Container maxW="7xl" py="6" px={{ base: "4", md: "6", lg: "8" }}>
           <Flex direction="column" mb="8">
             <Heading as="h1" size="lg" mb="4">
@@ -626,7 +627,7 @@ const LeaveManagement = () => {
             <Text mb="6" color="gray.600">
               Manage your leave requests and track meal adjustments during absence
             </Text>
-            
+
             {(isAdmin || isWarden) && (
               <Grid templateColumns={{ base: "1fr", md: "repeat(3, 1fr)", lg: "repeat(5, 1fr)" }} gap="4" mb="6">
                 <Card>
@@ -638,7 +639,7 @@ const LeaveManagement = () => {
                     </Stat>
                   </CardBody>
                 </Card>
-                
+
                 <Card>
                   <CardBody>
                     <Stat>
@@ -648,7 +649,7 @@ const LeaveManagement = () => {
                     </Stat>
                   </CardBody>
                 </Card>
-                
+
                 <Card>
                   <CardBody>
                     <Stat>
@@ -658,7 +659,7 @@ const LeaveManagement = () => {
                     </Stat>
                   </CardBody>
                 </Card>
-                
+
                 <Card>
                   <CardBody>
                     <Stat>
@@ -668,7 +669,7 @@ const LeaveManagement = () => {
                     </Stat>
                   </CardBody>
                 </Card>
-                
+
                 <Card>
                   <CardBody>
                     <Stat>
@@ -680,20 +681,20 @@ const LeaveManagement = () => {
                 </Card>
               </Grid>
             )}
-            
+
             <Tabs colorScheme="blue" mb="6">
               <TabList>
                 <Tab>Leave Requests</Tab>
                 {!isWarden && !isAdmin && <Tab>My History</Tab>}
                 {(isWarden || isAdmin) && <Tab>Reports</Tab>}
               </TabList>
-              
+
               <TabPanels>
                 <TabPanel px="0">
                   <Flex justify="space-between" align="center" mb="4" direction={{ base: "column", md: "row" }} gap="4">
                     <Flex gap="4" w={{ base: "100%", md: "auto" }}>
-                      <Select 
-                        placeholder="Filter by Status" 
+                      <Select
+                        placeholder="Filter by Status"
                         maxW="200px"
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
@@ -704,12 +705,12 @@ const LeaveManagement = () => {
                         <option value="rejected">Rejected</option>
                       </Select>
                     </Flex>
-                    
+
                     <Flex gap="2">
                       {!isAdmin && !isWarden && (
-                        <Button 
-                          leftIcon={<FiPlus />} 
-                          colorScheme="blue" 
+                        <Button
+                          leftIcon={<FiPlus />}
+                          colorScheme="blue"
                           onClick={() => {
                             setNewLeave({
                               startDate: "",
@@ -727,18 +728,18 @@ const LeaveManagement = () => {
                           Request Leave
                         </Button>
                       )}
-                      
+
                       {(isAdmin || isWarden) && (
                         <>
-                          <Button 
-                            leftIcon={<FiFilter />} 
+                          <Button
+                            leftIcon={<FiFilter />}
                             variant="outline"
                           >
                             Filter
                           </Button>
-                          <Button 
-                            leftIcon={<FiDownload />} 
-                            colorScheme="blue" 
+                          <Button
+                            leftIcon={<FiDownload />}
+                            colorScheme="blue"
                             variant="outline"
                             onClick={handleExport}
                           >
@@ -748,7 +749,7 @@ const LeaveManagement = () => {
                       )}
                     </Flex>
                   </Flex>
-                  
+
                   {loading ? (
                     <Center p="10">
                       <Spinner size="xl" color="blue.500" thickness="4px" />
@@ -756,19 +757,19 @@ const LeaveManagement = () => {
                   ) : filteredRequests.length === 0 ? (
                     <Center p="10" borderWidth="1px" borderRadius="lg">
                       <VStack>
-                        <Icon as={FiCalendar} boxSize="12" color="gray.300" />
+                        <FiCalendar size={48} color="var(--chakra-colors-gray-300)" />
                         <Text mt="4" fontSize="lg" fontWeight="medium">No leave requests found</Text>
                         <Text color="gray.500">
-                          {filterStatus !== "all" 
+                          {filterStatus !== "all"
                             ? `No ${filterStatus} leave requests available`
-                            : isAdmin || isWarden 
+                            : isAdmin || isWarden
                               ? "No leave requests have been submitted yet"
                               : "You haven't submitted any leave requests yet"}
                         </Text>
                         {!isAdmin && !isWarden && (
-                          <Button 
-                            mt="4" 
-                            leftIcon={<FiPlus />} 
+                          <Button
+                            mt="4"
+                            leftIcon={<FiPlus />}
                             colorScheme="blue"
                             onClick={() => {
                               setNewLeave({
@@ -893,12 +894,12 @@ const LeaveManagement = () => {
                     </Box>
                   )}
                 </TabPanel>
-                
+
                 {!isWarden && !isAdmin && (
                   <TabPanel>
                     <Box p="6" bg="white" borderRadius="md" shadow="sm">
                       <Heading size="md" mb="4">Leave Request History</Heading>
-                      
+
                       <HStack spacing="6" mb="6" wrap="wrap">
                         <Box minW="200px">
                           <Text fontWeight="medium" mb="2">Leave Usage Summary</Text>
@@ -922,9 +923,9 @@ const LeaveManagement = () => {
                             </Text>
                           </HStack>
                         </Box>
-                        
+
                         <Divider orientation="vertical" height="100px" />
-                        
+
                         <Box minW="200px">
                           <Text fontWeight="medium" mb="2">Meal Adjustments</Text>
                           <HStack mb="2">
@@ -951,36 +952,36 @@ const LeaveManagement = () => {
                           </HStack>
                         </Box>
                       </HStack>
-                      
+
                       <Divider my="6" />
-                      
+
                       <Text fontWeight="medium" mb="4">Quick Request New Leave</Text>
                       <Flex gap="4" direction={{ base: "column", md: "row" }}>
                         <FormControl isInvalid={!!formErrors.startDate}>
                           <FormLabel>Start Date</FormLabel>
-                          <Input 
-                            type="date" 
+                          <Input
+                            type="date"
                             name="startDate"
                             value={newLeave.startDate}
                             onChange={handleInputChange}
                           />
                           {formErrors.startDate && <FormErrorMessage>{formErrors.startDate}</FormErrorMessage>}
                         </FormControl>
-                        
+
                         <FormControl isInvalid={!!formErrors.endDate}>
                           <FormLabel>End Date</FormLabel>
-                          <Input 
-                            type="date" 
+                          <Input
+                            type="date"
                             name="endDate"
                             value={newLeave.endDate}
                             onChange={handleInputChange}
                           />
                           {formErrors.endDate && <FormErrorMessage>{formErrors.endDate}</FormErrorMessage>}
                         </FormControl>
-                        
-                        <Button 
-                          colorScheme="blue" 
-                          alignSelf="flex-end" 
+
+                        <Button
+                          colorScheme="blue"
+                          alignSelf="flex-end"
                           leftIcon={<FiFilePlus />}
                           onClick={() => {
                             if (newLeave.startDate && newLeave.endDate) {
@@ -989,21 +990,21 @@ const LeaveManagement = () => {
                                 endDate: "",
                                 reason: ""
                               };
-                              
+
                               const start = new Date(newLeave.startDate);
                               const end = new Date(newLeave.endDate);
-                              
+
                               if (start > end) {
                                 errors.endDate = "End date cannot be before start date";
                               }
-                              
+
                               const today = new Date();
                               today.setHours(0, 0, 0, 0);
-                              
+
                               if (start < today) {
                                 errors.startDate = "Start date cannot be in the past";
                               }
-                              
+
                               if (!errors.startDate && !errors.endDate) {
                                 onOpen();
                               } else {
@@ -1016,7 +1017,7 @@ const LeaveManagement = () => {
                                   startDate: "Start date is required"
                                 }));
                               }
-                              
+
                               if (!newLeave.endDate) {
                                 setFormErrors(prev => ({
                                   ...prev,
@@ -1032,7 +1033,7 @@ const LeaveManagement = () => {
                     </Box>
                   </TabPanel>
                 )}
-                
+
                 {(isWarden || isAdmin) && (
                   <TabPanel>
                     <Box p="6" bg="white" borderRadius="md" shadow="sm" textAlign="center">
@@ -1045,7 +1046,7 @@ const LeaveManagement = () => {
           </Flex>
         </Container>
       </Box>
-      
+
       {/* New Leave Request Modal */}
       {!selectedLeave && (
         <Modal isOpen={isOpen} onClose={onClose}>
@@ -1057,29 +1058,29 @@ const LeaveManagement = () => {
               <VStack spacing="4">
                 <FormControl isInvalid={!!formErrors.startDate}>
                   <FormLabel>Start Date</FormLabel>
-                  <Input 
-                    type="date" 
+                  <Input
+                    type="date"
                     name="startDate"
                     value={newLeave.startDate}
                     onChange={handleInputChange}
                   />
                   {formErrors.startDate && <FormErrorMessage>{formErrors.startDate}</FormErrorMessage>}
                 </FormControl>
-                
+
                 <FormControl isInvalid={!!formErrors.endDate}>
                   <FormLabel>End Date</FormLabel>
-                  <Input 
-                    type="date" 
+                  <Input
+                    type="date"
                     name="endDate"
                     value={newLeave.endDate}
                     onChange={handleInputChange}
                   />
                   {formErrors.endDate && <FormErrorMessage>{formErrors.endDate}</FormErrorMessage>}
                 </FormControl>
-                
+
                 <FormControl isInvalid={!!formErrors.reason}>
                   <FormLabel>Reason for Leave</FormLabel>
-                  <Textarea 
+                  <Textarea
                     name="reason"
                     value={newLeave.reason}
                     onChange={handleInputChange}
@@ -1088,12 +1089,12 @@ const LeaveManagement = () => {
                   />
                   {formErrors.reason && <FormErrorMessage>{formErrors.reason}</FormErrorMessage>}
                 </FormControl>
-                
+
                 <Box w="full">
                   <Text fontSize="sm" color="gray.600" mb="2">
                     Leave Summary:
                   </Text>
-                  
+
                   {newLeave.startDate && newLeave.endDate && new Date(newLeave.startDate) <= new Date(newLeave.endDate) ? (
                     <HStack spacing="4" p="3" bg="blue.50" rounded="md">
                       <Box>
@@ -1124,7 +1125,7 @@ const LeaveManagement = () => {
               <Button variant="ghost" mr={3} onClick={onClose}>
                 Cancel
               </Button>
-              <Button 
+              <Button
                 colorScheme="blue"
                 onClick={handleSubmitLeave}
                 isLoading={loading}
@@ -1135,7 +1136,7 @@ const LeaveManagement = () => {
           </ModalContent>
         </Modal>
       )}
-      
+
       {/* Approve/Reject Leave Modal */}
       {selectedLeave && (
         <Modal isOpen={isOpen} onClose={onClose}>
@@ -1155,7 +1156,7 @@ const LeaveManagement = () => {
                       <Text fontSize="sm" color="gray.500">Room {selectedLeave.room}</Text>
                     </Box>
                   </Flex>
-                  
+
                   <Grid templateColumns="1fr 1fr" gap="4" mb="4">
                     <Box>
                       <Text fontSize="sm" color="gray.600">Start Date</Text>
@@ -1176,12 +1177,12 @@ const LeaveManagement = () => {
                       </Badge>
                     </Box>
                   </Grid>
-                  
+
                   <Box mb="4">
                     <Text fontSize="sm" color="gray.600">Reason for Leave</Text>
                     <Text>{selectedLeave.reason}</Text>
                   </Box>
-                  
+
                   <Box p="3" bg="blue.50" rounded="md" mb="4">
                     <Flex justify="space-between" align="center">
                       <Box>
@@ -1195,7 +1196,7 @@ const LeaveManagement = () => {
                       </Box>
                     </Flex>
                   </Box>
-                  
+
                   {selectedLeave.status === "pending" && (
                     <FormControl>
                       <FormLabel>Admin Notes</FormLabel>
@@ -1215,12 +1216,12 @@ const LeaveManagement = () => {
               <Button variant="ghost" mr={3} onClick={onClose}>
                 Cancel
               </Button>
-              
+
               {selectedLeave.status === "pending" && (
                 <>
-                  <Button 
-                    colorScheme="red" 
-                    variant="outline" 
+                  <Button
+                    colorScheme="red"
+                    variant="outline"
                     mr={3}
                     leftIcon={<FiX />}
                     onClick={handleRejectLeave}
@@ -1228,7 +1229,7 @@ const LeaveManagement = () => {
                   >
                     Reject
                   </Button>
-                  <Button 
+                  <Button
                     colorScheme="green"
                     leftIcon={<FiCheck />}
                     onClick={handleApproveLeave}

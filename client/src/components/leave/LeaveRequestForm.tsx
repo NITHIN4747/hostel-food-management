@@ -78,15 +78,12 @@ export default function LeaveRequestForm({ userId, onSuccess }: LeaveRequestForm
       // Format date to YYYY-MM-DD
       const formattedDate = format(data.date, 'yyyy-MM-dd');
 
-      await apiRequest('/api/leave-requests', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId,
-          date: formattedDate,
-          mealType: data.mealType,
-          reason: data.reason,
-          status: 'pending',
-        }),
+      await apiRequest('POST', '/api/leave-requests', {
+        userId,
+        date: formattedDate,
+        mealType: data.mealType,
+        reason: data.reason,
+        status: 'pending',
       });
 
       toast({

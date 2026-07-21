@@ -1,16 +1,17 @@
-import { 
-  Box, 
-  Flex, 
-  Heading, 
-  Text, 
-  Icon, 
-  Button, 
-  VStack, 
+import {
+  Box,
+  Flex,
+  Heading,
+  Text,
+  Icon,
+  Button,
+  VStack,
   Divider,
   Link,
   Progress
 } from '@chakra-ui/react';
-import { FiRobot, FiChevronRight } from 'react-icons/fi';
+import { FiChevronRight } from 'react-icons/fi';
+import { FaRobot as FiRobot } from 'react-icons/fa';
 
 interface VerificationStat {
   label: string;
@@ -25,10 +26,10 @@ interface AIVerificationCardProps {
 
 const AIVerificationCard = ({ stats, onStartVerification }: AIVerificationCardProps) => {
   return (
-    <Box 
-      bg="white" 
-      rounded="lg" 
-      shadow="sm" 
+    <Box
+      bg="white"
+      rounded="lg"
+      shadow="sm"
       overflow="hidden"
       borderWidth="1px"
       borderColor="gray.200"
@@ -39,24 +40,24 @@ const AIVerificationCard = ({ stats, onStartVerification }: AIVerificationCardPr
           AI Verification
         </Heading>
       </Flex>
-      
+
       <Box p="5">
-        <Flex 
-          flexDirection="column" 
-          alignItems="center" 
-          justifyContent="center" 
-          p="6" 
-          bg="blue.50" 
+        <Flex
+          flexDirection="column"
+          alignItems="center"
+          justifyContent="center"
+          p="6"
+          bg="blue.50"
           rounded="lg"
         >
-          <Flex 
-            alignItems="center" 
-            justifyContent="center" 
-            h="16" 
-            w="16" 
-            rounded="full" 
-            bg="blue.100" 
-            color="blue.600" 
+          <Flex
+            alignItems="center"
+            justifyContent="center"
+            h="16"
+            w="16"
+            rounded="full"
+            bg="blue.100"
+            color="blue.600"
             mb="4"
           >
             <Icon as={FiRobot} boxSize="6" />
@@ -67,15 +68,15 @@ const AIVerificationCard = ({ stats, onStartVerification }: AIVerificationCardPr
           <Text fontSize="sm" color="gray.600" textAlign="center" mb="6">
             Verify student identity with our AI-powered facial recognition.
           </Text>
-          <Button 
-            w="full" 
-            colorScheme="blue" 
+          <Button
+            w="full"
+            colorScheme="blue"
             onClick={onStartVerification}
           >
             Start Verification
           </Button>
         </Flex>
-        
+
         <Box mt="6">
           <Text fontSize="sm" fontWeight="medium" color="gray.900" mb="2">
             Today's Verification Stats
@@ -91,19 +92,19 @@ const AIVerificationCard = ({ stats, onStartVerification }: AIVerificationCardPr
                     {stat.value}%
                   </Text>
                 </Flex>
-                <Progress 
-                  value={stat.value} 
-                  size="xs" 
-                  colorScheme={stat.color} 
+                <Progress
+                  value={stat.value}
+                  size="xs"
+                  colorScheme={stat.color}
                   borderRadius="full"
                 />
               </Box>
             ))}
           </VStack>
         </Box>
-        
+
         <Divider my="6" borderColor="gray.200" />
-        
+
         <Link
           href="#"
           display="flex"

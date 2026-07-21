@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
-import { 
-  Box, 
-  Container, 
-  Grid, 
-  GridItem, 
-  Heading, 
+import {
+  Box,
+  Container,
+  Grid,
+  GridItem,
+  Heading,
   Text,
   useToast,
   Flex
 } from "@chakra-ui/react";
-import { 
-  FiUsers, 
-  FiCheckCircle, 
-  FiCalendarX, 
-  FiUserCheck, 
+import {
+  FiUsers,
+  FiCheckCircle,
+  FiCalendar,
+  FiUserCheck,
   FiAlertTriangle,
   FiCheckSquare,
   FiRefreshCw
@@ -34,39 +34,39 @@ import StudentsAtRiskCard, { StudentAtRisk } from "../../components/dashboard/St
 const Dashboard = () => {
   const { userData } = useAuth();
   const toast = useToast();
-  
+
   // Stats data
   const [totalStudents, setTotalStudents] = useState(0);
   const [presentToday, setPresentToday] = useState(0);
   const [onLeave, setOnLeave] = useState(0);
-  
+
   // Selected time range for attendance trend
   const [selectedTimeRange, setSelectedTimeRange] = useState("Last 7 Days");
   const timeRanges = ["Last 7 Days", "Last 30 Days", "This Month"];
-  
+
   // Meal tracking data
   const [mealData, setMealData] = useState({
     breakfast: { count: 0, total: 0, percentage: 0 },
     lunch: { count: 0, total: 0, percentage: 0 },
     dinner: { count: 0, total: 0, percentage: 0 }
   });
-  
+
   // Activities data
   const [activities, setActivities] = useState<Activity[]>([]);
-  
+
   // Verification stats
   const [verificationStats, setVerificationStats] = useState([
     { label: "Successful Verifications", value: 94, color: "green" },
     { label: "Failed Verifications", value: 6, color: "red" },
     { label: "System Accuracy", value: 98, color: "teal" }
   ]);
-  
+
   // Upcoming leaves
   const [upcomingLeaves, setUpcomingLeaves] = useState<LeaveRequest[]>([]);
-  
+
   // Students at risk
   const [studentsAtRisk, setStudentsAtRisk] = useState<StudentAtRisk[]>([]);
-  
+
   // Chart data
   const [mealTrendData, setMealTrendData] = useState({
     labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
@@ -91,7 +91,7 @@ const Dashboard = () => {
       }
     ]
   });
-  
+
   const [attendanceTrendData, setAttendanceTrendData] = useState({
     labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     datasets: [
@@ -109,7 +109,7 @@ const Dashboard = () => {
       }
     ]
   });
-  
+
   // Fetch dashboard data
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -119,28 +119,28 @@ const Dashboard = () => {
         const userQuery = query(usersRef, orderBy("createdAt", "desc"));
         const userSnapshot = await getDocs(userQuery);
         setTotalStudents(userSnapshot.size);
-        
+
         // Get today's date (start and end)
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const tomorrow = new Date(today);
         tomorrow.setDate(tomorrow.getDate() + 1);
-        
+
         const todayStart = Timestamp.fromDate(today);
         const todayEnd = Timestamp.fromDate(tomorrow);
-        
+
         // Fetch sample activities
         const activitiesRef = collection(db, "activity_logs");
         const activitiesQuery = query(activitiesRef, orderBy("createdAt", "desc"), limit(5));
         const activitiesSnapshot = await getDocs(activitiesQuery);
-        
+
         const activitiesList: Activity[] = [];
         activitiesSnapshot.forEach((doc) => {
           const data = doc.data();
           let icon = FiUserCheck;
           let iconBg = "blue.100";
           let iconColor = "blue.600";
-          
+
           // Set icon based on activity type
           switch (data.activityType) {
             case "check-in":
@@ -159,7 +159,7 @@ const Dashboard = () => {
               iconColor = "green.600";
               break;
             case "absence-alert":
-              icon = FiCalendarX;
+              icon = FiCalendar;
               iconBg = "red.100";
               iconColor = "red.600";
               break;
@@ -171,13 +171,13 @@ const Dashboard = () => {
             default:
               break;
           }
-          
+
           activitiesList.push({
             id: doc.id,
             type: data.activityType,
             title: data.title || "Activity",
             description: data.description,
-            timestamp: data.createdAt?.toDate 
+            timestamp: data.createdAt?.toDate
               ? new Date(data.createdAt.toDate()).toLocaleString()
               : "Just now",
             icon,
@@ -185,22 +185,22 @@ const Dashboard = () => {
             iconColor
           });
         });
-        
+
         setActivities(activitiesList.length > 0 ? activitiesList : getDummyActivities());
-        
+
         // Sample data for the demo (would be replaced with actual data from Firebase)
         setPresentToday(415);
         setOnLeave(72);
-        
+
         setMealData({
           breakfast: { count: 371, total: 487, percentage: 76 },
           lunch: { count: 410, total: 487, percentage: 84 },
           dinner: { count: 405, total: 487, percentage: 83 }
         });
-        
+
         setUpcomingLeaves(getDummyLeaves());
         setStudentsAtRisk(getDummyStudentsAtRisk());
-        
+
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
         toast({
@@ -211,17 +211,17 @@ const Dashboard = () => {
         });
       }
     };
-    
+
     fetchDashboardData();
   }, [toast]);
-  
+
   // Format date for display
   const formattedDate = new Date().toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric'
   });
-  
+
   // Start AI verification
   const handleStartVerification = () => {
     toast({
@@ -232,11 +232,11 @@ const Dashboard = () => {
       isClosable: true,
     });
   };
-  
+
   // Handle time range change for attendance trend
   const handleTimeRangeChange = (range: string) => {
     setSelectedTimeRange(range);
-    
+
     // Update chart data based on selected range (dummy data for demo)
     if (range === "Last 30 Days") {
       setAttendanceTrendData({
@@ -286,7 +286,7 @@ const Dashboard = () => {
       });
     }
   };
-  
+
   // Contact actions for students at risk
   const handleCallStudent = (studentId: string) => {
     toast({
@@ -297,7 +297,7 @@ const Dashboard = () => {
       isClosable: true,
     });
   };
-  
+
   const handleEmailStudent = (studentId: string) => {
     toast({
       title: "Email Student",
@@ -307,14 +307,14 @@ const Dashboard = () => {
       isClosable: true,
     });
   };
-  
+
   return (
     <Box minH="100vh" bg="gray.50">
       <Sidebar />
-      
+
       <Box ml={{ base: 0, md: "64" }}>
         <TopBar title="Dashboard" />
-        
+
         <Container maxW="7xl" py="6" px={{ base: "4", md: "6", lg: "8" }}>
           {/* Welcome Section */}
           <Box mb="6">
@@ -325,106 +325,106 @@ const Dashboard = () => {
               Here's what's happening at your hostel today.
             </Text>
           </Box>
-          
+
           {/* Stats Overview */}
-          <Grid 
-            templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }} 
-            gap="6" 
+          <Grid
+            templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }}
+            gap="6"
             mb="8"
           >
-            <StatCard 
-              title="Total Students" 
-              value={totalStudents} 
-              icon={FiUsers} 
-              iconBg="blue.100" 
-              iconColor="blue.600" 
-              linkText="View all" 
-              linkHref="/users" 
+            <StatCard
+              title="Total Students"
+              value={totalStudents}
+              icon={FiUsers}
+              iconBg="blue.100"
+              iconColor="blue.600"
+              linkText="View all"
+              linkHref="/users"
             />
-            
-            <StatCard 
-              title="Present Today" 
-              value={presentToday} 
-              icon={FiCheckCircle} 
-              iconBg="green.100" 
-              iconColor="green.600" 
-              linkText="View details" 
-              linkHref="/attendance" 
+
+            <StatCard
+              title="Present Today"
+              value={presentToday}
+              icon={FiCheckCircle}
+              iconBg="green.100"
+              iconColor="green.600"
+              linkText="View details"
+              linkHref="/attendance"
             />
-            
-            <StatCard 
-              title="On Leave" 
-              value={onLeave} 
-              icon={FiCalendarX} 
-              iconBg="red.100" 
-              iconColor="red.600" 
-              linkText="View leaves" 
-              linkHref="/leave" 
+
+            <StatCard
+              title="On Leave"
+              value={onLeave}
+              icon={FiCalendar}
+              iconBg="red.100"
+              iconColor="red.600"
+              linkText="View leaves"
+              linkHref="/leave"
             />
           </Grid>
-          
+
           {/* Meal Tracking and Attendance Trend */}
-          <Grid 
-            templateColumns={{ base: "1fr", lg: "repeat(2, 1fr)" }} 
-            gap="6" 
+          <Grid
+            templateColumns={{ base: "1fr", lg: "repeat(2, 1fr)" }}
+            gap="6"
             mb="8"
           >
-            <MealTrackingCard 
+            <MealTrackingCard
               date={formattedDate}
               meals={[
-                { 
-                  label: "Breakfast", 
-                  count: mealData.breakfast.count, 
-                  total: mealData.breakfast.total, 
+                {
+                  label: "Breakfast",
+                  count: mealData.breakfast.count,
+                  total: mealData.breakfast.total,
                   percentage: mealData.breakfast.percentage,
-                  color: "#ECC94B" 
+                  color: "#ECC94B"
                 },
-                { 
-                  label: "Lunch", 
-                  count: mealData.lunch.count, 
-                  total: mealData.lunch.total, 
+                {
+                  label: "Lunch",
+                  count: mealData.lunch.count,
+                  total: mealData.lunch.total,
                   percentage: mealData.lunch.percentage,
-                  color: "#4299E1" 
+                  color: "#4299E1"
                 },
-                { 
-                  label: "Dinner", 
-                  count: mealData.dinner.count, 
-                  total: mealData.dinner.total, 
+                {
+                  label: "Dinner",
+                  count: mealData.dinner.count,
+                  total: mealData.dinner.total,
                   percentage: mealData.dinner.percentage,
-                  color: "#38B2AC" 
+                  color: "#38B2AC"
                 }
               ]}
               trendData={mealTrendData}
             />
-            
-            <AttendanceTrendCard 
+
+            <AttendanceTrendCard
               timeRanges={timeRanges}
               selectedRange={selectedTimeRange}
               onRangeChange={handleTimeRangeChange}
               chartData={attendanceTrendData}
             />
           </Grid>
-          
+
           {/* Recent Activity and AI Verification */}
-          <Grid 
-            templateColumns={{ base: "1fr", lg: "3fr 1fr" }} 
-            gap="6" 
+          <Grid
+            templateColumns={{ base: "1fr", lg: "3fr 1fr" }}
+            gap="6"
             mb="8"
           >
             <RecentActivityCard activities={activities} />
-            
-            <AIVerificationCard 
+
+            <AIVerificationCard
               stats={verificationStats}
               onStartVerification={handleStartVerification}
             />
           </Grid>
-          
+
           {/* Upcoming Leaves and Students at Risk */}
-          <Grid 
-            templateColumns={{ base: "1fr", md: "repeat(2, 1fr)" }} 
+          <Grid
+            templateColumns={{ base: "1fr", md: "repeat(2, 1fr)" }}
             gap="6"
           >
-            <UpcomingLeavesCard 
+            <UpcomingLeavesCard
               leaves={upcomingLeaves}
               onViewAll={() => window.location.href = "/leave"}
               onApproveSelected={() => {
@@ -437,8 +437,8 @@ const Dashboard = () => {
                 });
               }}
             />
-            
-            <StudentsAtRiskCard 
+
+            <StudentsAtRiskCard
               students={studentsAtRisk}
               onViewAll={() => window.location.href = "/attendance"}
               onSendBulkNotification={() => {
@@ -498,7 +498,7 @@ const getDummyActivities = (): Activity[] => [
     title: "Absence Alert",
     description: "12 students missed breakfast without notice",
     timestamp: "3 hours ago",
-    icon: FiCalendarX,
+    icon: FiCalendar,
     iconBg: "red.100",
     iconColor: "red.600"
   },

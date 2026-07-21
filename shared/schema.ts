@@ -158,8 +158,7 @@ export const insertLeaveRequestSchema = createInsertSchema(leaveRequests).pick({
   date: true,
   mealType: true,
   reason: true,
-  status: true,
-  timestamp: true
+  status: true
 });
 
 export const insertMealFeedbackSchema = createInsertSchema(mealFeedback).pick({

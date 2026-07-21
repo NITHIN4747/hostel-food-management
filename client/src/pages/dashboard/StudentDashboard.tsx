@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { CalendarIcon, IndianRupee, Utensils, PieChart, Clock, CheckCircle, ThumbsUp } from 'lucide-react';
+import { useLocation } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
 import MealPreferenceForm from '@/components/attendance/MealPreferenceForm';
 import MealAttendanceMarker from '@/components/attendance/MealAttendanceMarker';
@@ -58,8 +59,32 @@ interface TodaysMeal {
 
 export default function StudentDashboard() {
   const { userData } = useAuth();
+  const [location, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState('summary');
   const [date, setDate] = useState<Date>(new Date());
+
+  // Sync tab state with the current URL route path
+  useEffect(() => {
+    if (location === '/attendance') {
+      setActiveTab('attendance');
+    } else if (location === '/meals' || location === '/meal-preferences') {
+      setActiveTab('preferences');
+    } else if (location === '/student/dashboard' || location === '/dashboard') {
+      setActiveTab('summary');
+    }
+  }, [location]);
+
+  // Sync URL route path when a tab is selected manually
+  const handleTabChange = (tabValue: string) => {
+    setActiveTab(tabValue);
+    if (tabValue === 'summary') {
+      setLocation('/student/dashboard');
+    } else if (tabValue === 'attendance') {
+      setLocation('/attendance');
+    } else if (tabValue === 'preferences') {
+      setLocation('/meal-preferences');
+    }
+  };
   const [financialSummary, setFinancialSummary] = useState<FinancialSummary>({
     totalCharges: 6750, // Rs. 225 per day * 30 days
     totalRefunds: 1125, // Example value
@@ -244,7 +269,7 @@ export default function StudentDashboard() {
         </Card>
 
         {/* Main Dashboard Tabs */}
-        <Tabs defaultValue="summary" onValueChange={setActiveTab} value={activeTab}>
+        <Tabs defaultValue="summary" onValueChange={handleTabChange} value={activeTab}>
           <TabsList className="w-full grid grid-cols-1 md:grid-cols-4">
             <TabsTrigger value="summary">Dashboard</TabsTrigger>
             <TabsTrigger value="attendance">Mark Attendance</TabsTrigger>

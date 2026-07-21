@@ -217,10 +217,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/leave-requests", async (req, res) => {
     try {
       const leaveRequestData = insertLeaveRequestSchema.parse(req.body);
-      const leaveRequest = await storage.createLeaveRequest({
-        ...leaveRequestData,
-        timestamp: new Date()
-      });
+      const leaveRequest = await storage.createLeaveRequest(leaveRequestData);
       res.status(201).json(leaveRequest);
     } catch (error) {
       handleError(res, error);

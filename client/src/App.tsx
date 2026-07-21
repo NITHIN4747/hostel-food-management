@@ -118,11 +118,13 @@ function Router() {
       <PrivateRoute path="/dashboard" component={RoleDashboardRedirect} />
       <PrivateRoute path="/student/dashboard" component={StudentDashboard} studentOnly />
       <PrivateRoute path="/admin/dashboard" component={AdminDashboard} adminOnly />
+      <Route path="/admin"><Redirect to="/admin/dashboard" /></Route>
       <PrivateRoute path="/kitchen/dashboard" component={KitchenDashboard} kitchenOnly />
       
       {/* Student Routes */}
       <PrivateRoute path="/attendance" component={StudentDashboard} studentOnly />
       <PrivateRoute path="/meals" component={StudentDashboard} studentOnly />
+      <PrivateRoute path="/meal-preferences" component={StudentDashboard} studentOnly />
       <PrivateRoute path="/profile" component={ProfilePage} />
 
       {/* Common routes accessible to all authenticated users */}
